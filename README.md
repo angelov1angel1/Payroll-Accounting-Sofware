@@ -9,7 +9,21 @@ In this repo there is going to be a website about myself. There are two goals:
 
 
 # Application 
-....
+
+## Backend (Python + PostgreSQL)
+
+1. Copy `.env.example` to `.env` and set `DATABASE_URL` to your external PostgreSQL database.
+2. Install dependencies: `pip install -r backend/requirements.txt`
+3. Start the API: `python backend/main.py` (the `payroll_records` table is created automatically)
+
+Endpoints:
+
+| Method | Path | Description |
+|--------|------|-------------|
+| GET  | `/api/health` | API + database connection check |
+| POST | `/api/payroll/calculate` | Calculate a payslip without saving it |
+| POST | `/api/payroll` | Calculate and save a payslip |
+| GET  | `/api/payroll?username=NAME` | List saved payslips for a user |
 
 # CI/CD Pipeline 
 

@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Startseite</title>
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+    />
+    <script>
+      const loggedInUser = JSON.parse(sessionStorage.getItem("loggedInUser"));
+      if (!loggedInUser) {
+        window.location.href = "pages/auth.html";
+      }
+      if (!sessionStorage.getItem("loggedInUser")) {
+        const localUser = JSON.parse(localStorage.getItem("loggedInUser"));
+        if (localUser) {
+          sessionStorage.setItem("loggedInUser", JSON.stringify(localUser));
+        } else {
+          window.location.href = "pages/auth.html";
+        }
+      }
+
+      document
+        .getElementById("signOutButton")
+        ?.addEventListener("click", () => {
+          sessionStorage.removeItem("loggedInUser");
+          localStorage.removeItem("loggedInUser");
+          window.location.href = "auth.html";
+        });
+    </script>
+  </head>
+  <body>
+    <nav class="navbar navbar-expand-lg bg-primary">
+      <div class="container">
+        <a
+          class="navbar-brand"
+          href="index.html"
+          style="color: white; font-weight: bold"
+          >Lohnabrechnung</a
+        >
+        <button
+          class="navbar-toggler"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#navbarNav"
+          aria-controls="navbarNav"
+          aria-expanded="false"
+          aria-label="Toggle navigation"
+        >
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div
+          class="collapse navbar-collapse justify-content-center"
+          id="navbarNav"
+        >
+          <ul class="navbar-nav">
+            <li class="nav-item">
+              <a class="nav-link" href="../pages/eingabe.html" style="color: white"
+                >Eingabe</a
+              >
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="../pages/ausgabe.html" style="color: white"
+                >Ausgabe</a
+              >
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="../pages/profil.html" style="color: white"
+                >Profil</a
+              >
+            </li>
+          </ul>
+        </div>
+        <button
+          id="signOutButton"
+          class="btn btn-danger"
+          style="font-size: 16px"
+        >
+          Abmelden
+        </button>
+      </div>
+    </nav>
+    <div class="container mt-5">
+      <h1 class="text-center">Willkommen zur Lohnabrechnung</h1>
+      <p class="text-center">
+        Hier können Sie Ihre Lohnabrechnung erstellen und verwalten.
+      </p>
+      <div id="carouselExampleCaptions" class="carousel slide">
+        <div class="carousel-indicators">
+          <button
+            type="button"
+            data-bs-target="#carouselExampleCaptions"
+            data-bs-slide-to="0"
+            class="active"
+            aria-current="true"
+            aria-label="Slide 1"
+          ></button>
+          <button
+            type="button"
+            data-bs-target="#carouselExampleCaptions"
+            data-bs-slide-to="1"
+            aria-label="Slide 2"
+          ></button>
+          <button
+            type="button"
+            data-bs-target="#carouselExampleCaptions"
+            data-bs-slide-to="2"
+            aria-label="Slide 3"
+          ></button>
+        </div>
+        <div class="carousel-inner">
+          <div class="carousel-item active">
+            <a href="../pages/profil.html">
+              <img
+                src="../img/profil_img.png"
+                class="d-block w-100"
+                alt="fdg"
+                style="
+                  height: 500px;
+                  object-fit: cover;
+                  filter: brightness(0.4);
+                "
+              />
+            </a>
+            <div
+              class="carousel-caption d-none d-md-block"
+              style="color: white"
+            >
+              <h5>Profil Seite</h5>
+              <p>Bearbeiten und Anzeigen von Profilinformationen.</p>
+            </div>
+          </div>
+          <div class="carousel-item">
+            <a href="../pages/eingabe.html">
+              <img
+                src="../assets/eingabe_img.png"
+                class="d-block w-100"
+                alt="fd"
+                style="
+                  height: 500px;
+                  object-fit: cover;
+                  filter: brightness(0.4);
+                "
+              />
+            </a>
+            <div
+              class="carousel-caption d-none d-md-block"
+              style="color: white"
+            >
+              <h5>Eingabe Seite</h5>
+              <p>Verfassen Sie Ihre Lohnabrechnungen.</p>
+            </div>
+          </div>
+          <div class="carousel-item">
+            <a href="../pages/ausgabe.html">
+              <img
+                src="../img/ausgabe_img.png"
+                class="d-block w-100"
+                alt="dfg"
+                style="
+                  height: 500px;
+                  object-fit: cover;
+                  filter: brightness(0.4);
+                "
+              />
+            </a>
+            <div
+              class="carousel-caption d-none d-md-block"
+              style="color: white"
+            >
+              <h5>Ausgabe Seite</h5>
+              <p>Exportieren Sie Ihre Lohnabrechnungen.</p>
+            </div>
+          </div>
+        </div>
+        <button
+          class="carousel-control-prev"
+          type="button"
+          data-bs-target="#carouselExampleCaptions"
+          data-bs-slide="prev"
+        >
+          <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+          <span class="visually-hidden">Previous</span>
+        </button>
+        <button
+          class="carousel-control-next"
+          type="button"
+          data-bs-target="#carouselExampleCaptions"
+          data-bs-slide="next"
+        >
+          <span class="carousel-control-next-icon" aria-hidden="true"></span>
+          <span class="visually-hidden">Next</span>
+        </button>
+      </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../logic/profil.js"></script>
+  </body>
+</html>
