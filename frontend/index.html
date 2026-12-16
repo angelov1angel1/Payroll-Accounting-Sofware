@@ -8,28 +8,8 @@
       rel="stylesheet"
       href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
     />
-    <script>
-      const loggedInUser = JSON.parse(sessionStorage.getItem("loggedInUser"));
-      if (!loggedInUser) {
-        window.location.href = "pages/auth.html";
-      }
-      if (!sessionStorage.getItem("loggedInUser")) {
-        const localUser = JSON.parse(localStorage.getItem("loggedInUser"));
-        if (localUser) {
-          sessionStorage.setItem("loggedInUser", JSON.stringify(localUser));
-        } else {
-          window.location.href = "pages/auth.html";
-        }
-      }
-
-      document
-        .getElementById("signOutButton")
-        ?.addEventListener("click", () => {
-          sessionStorage.removeItem("loggedInUser");
-          localStorage.removeItem("loggedInUser");
-          window.location.href = "auth.html";
-        });
-    </script>
+    <link rel="stylesheet" href="styles/style.css" />
+    <script src="logic/guard.js"></script>
   </head>
   <body>
     <nav class="navbar navbar-expand-lg bg-primary">
@@ -57,17 +37,17 @@
         >
           <ul class="navbar-nav">
             <li class="nav-item">
-              <a class="nav-link" href="../pages/eingabe.html" style="color: white"
+              <a class="nav-link" href="pages/eingabe.html" style="color: white"
                 >Eingabe</a
               >
             </li>
             <li class="nav-item">
-              <a class="nav-link" href="../pages/ausgabe.html" style="color: white"
+              <a class="nav-link" href="pages/ausgabe.html" style="color: white"
                 >Ausgabe</a
               >
             </li>
             <li class="nav-item">
-              <a class="nav-link" href="../pages/profil.html" style="color: white"
+              <a class="nav-link" href="pages/profil.html" style="color: white"
                 >Profil</a
               >
             </li>
@@ -112,9 +92,9 @@
         </div>
         <div class="carousel-inner">
           <div class="carousel-item active">
-            <a href="../pages/profil.html">
+            <a href="pages/profil.html">
               <img
-                src="../img/profil_img.png"
+                src="assets/profil_img.png"
                 class="d-block w-100"
                 alt="fdg"
                 style="
@@ -133,9 +113,9 @@
             </div>
           </div>
           <div class="carousel-item">
-            <a href="../pages/eingabe.html">
+            <a href="pages/eingabe.html">
               <img
-                src="../assets/eingabe_img.png"
+                src="assets/eingabe_img.png"
                 class="d-block w-100"
                 alt="fd"
                 style="
@@ -154,9 +134,9 @@
             </div>
           </div>
           <div class="carousel-item">
-            <a href="../pages/ausgabe.html">
+            <a href="pages/ausgabe.html">
               <img
-                src="../img/ausgabe_img.png"
+                src="assets/ausgabe_img.png"
                 class="d-block w-100"
                 alt="dfg"
                 style="
@@ -196,6 +176,5 @@
       </div>
     </div>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="../logic/profil.js"></script>
   </body>
 </html>

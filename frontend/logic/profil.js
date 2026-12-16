@@ -2,15 +2,6 @@ document.addEventListener("DOMContentLoaded", function () {
   const profilForm = document.getElementById("profilForm");
   const profilAnzeigen = document.getElementById("profilAnzeigen");
   const bearbeitenButton = document.getElementById("bearbeitenButton");
-  const signOutButton = document.getElementById("signOutButton");
-
-  signOutButton?.addEventListener("click", function () {
-    localStorage.removeItem("loggedInUser");
-    alert("Sie wurden erfolgreich abgemeldet.");
-
-    window.location.href = "auth.html";
-  });
-
   const inputs = profilForm?.querySelectorAll("input");
   const anzeigenFelder = {
     vorname: document.getElementById("anzeigeVorname"),
@@ -56,7 +47,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const userId = getLoggedInUserId();
     if (!userId) {
       alert("Bitte loggen Sie sich ein, um Ihr Profil zu sehen.");
-      window.location.href = "auth.html";
+      window.redirectToLogin();
       return;
     }
 
@@ -76,7 +67,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const userId = getLoggedInUserId();
     if (!userId) {
       alert("Bitte loggen Sie sich ein, um Ihr Profil zu bearbeiten.");
-      window.location.href = "auth.html";
+      window.redirectToLogin();
       return;
     }
 
@@ -103,7 +94,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const userId = getLoggedInUserId();
     if (!userId) {
       alert("Bitte loggen Sie sich ein, um Ihr Profil zu speichern.");
-      window.location.href = "auth.html";
+      window.redirectToLogin();
       return;
     }
 

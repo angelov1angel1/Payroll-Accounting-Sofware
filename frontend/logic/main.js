@@ -140,7 +140,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const userId = getLoggedInUserId();
     if (!userId) {
       alert("Bitte loggen Sie sich ein, um Ihre Lohnabrechnungen zu sehen.");
-      window.location.href = "auth.html";
+      window.redirectToLogin();
       return [];
     }
 
@@ -170,7 +170,7 @@ document.addEventListener("DOMContentLoaded", function () {
       alert(
         "Bitte loggen Sie sich ein, um Ihre Lohnabrechnungen zu speichern."
       );
-      window.location.href = "auth.html";
+      window.redirectToLogin();
       return;
     }
 
