@@ -1,0 +1,11 @@
+FROM nginx:1.30.9-trixie
+
+COPY . /usr/share/nginx/html
+
+RUN apt-get update && apt install -y python3-pip && pip install --upgrade pip
+
+USER frontend 
+
+EXPOSE 80
+
+CMD ["python3", "-m", "http.server", "80"]
