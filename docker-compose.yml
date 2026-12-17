@@ -1,0 +1,43 @@
+services: 
+    
+    database: 
+        container_name: payroll-db
+        image: postgres:18-trixie
+        restart: always
+        environment:
+            POSTGRES_USER: ${POSTGRES_USER}
+            POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+            POSTGRES_DB: ${POSTGRES_DB}
+        volumes:
+            - payroll-data:/var/lib/postgresql
+    
+    frontend: 
+        container_name: payroll-frontend
+        restart: always
+        build:
+            context: ./frontend
+            dockerfile: Dockerfile
+    
+    backend:
+        container_name: payroll-backend
+        restart: always
+        depends_on:
+            - database
+        build: 
+            context: ./backend
+            dockerfile: Dockerfile
+            
+    proxy: 
+        container_name: nginx
+        restart: always
+        depends_on:
+            - frontend
+            - backend
+        image: nginx:1.30-trixie
+        volumes:
+            - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+        ports:
+            - "8080:80"
+          
+volumes:
+  payroll-data:
