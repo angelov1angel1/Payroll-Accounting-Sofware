@@ -4,4 +4,10 @@ WORKDIR /app
 
 COPY . /app
 
-CMD ["mv"]
+RUN  useradd --system debi && mvn package
+
+USER debi
+
+EXPOSE 8080
+
+CMD ["java", "-jar", "target/payroll-backend-1.0.jar"]

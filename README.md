@@ -32,10 +32,14 @@ Four Docker containers, started together with `docker compose`:
 
 | Container  | Role                                                                 |
 |------------|----------------------------------------------------------------------|
-| `proxy`    | nginx, the single entry point                                        |
+| `nginx`    | nginx, the single entry point                                        |
 | `frontend` | serves the static frontend                                           |
 | `backend`  | Spring Boot REST API                                                 |
 | `db`       | PostgreSQL for local development and CI (the real data lives on Neon) |
+
+Here is a visual diagram of the container architecture:
+
+<img src="frontend/assets/Containers_digramm.drawio.png" width="600" style="max-width: 100%; height: auto;" />
 
 ## CI/CD (planned)
 
