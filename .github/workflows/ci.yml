@@ -7,11 +7,14 @@ on:
   workflow_dispatch:
 
 jobs:
-  checkout-lint:
+  lint:
     runs-on: ubuntu-latest
-    
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+     
   build-test:
-    needs: checkout-lint
+    needs: lint
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -35,5 +38,17 @@ jobs:
     needs: build-test
     runs-on: ubuntu-latest
     if: github.ref == 'refs/heads/main'
-      
-      
+    permissions: 
+      contents: read
+      packages: write 
+    env: 
+      TAG: 1.${{ github.run_number }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+      - name: Packeging the apps 
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+          docker compose build
+          docker compose push
+        
