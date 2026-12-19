@@ -87,7 +87,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
   function compareRecords() {
     const selectedRecords = document.querySelectorAll(
-      ".compare-checkbox:checked"
+      ".compare-checkbox:checked",
     );
     const comparisonTable = document.getElementById("comparison-result");
     const comparisonSection = document.getElementById("comparison-table");
@@ -168,7 +168,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const userId = getLoggedInUserId();
     if (!userId) {
       alert(
-        "Bitte loggen Sie sich ein, um Ihre Lohnabrechnungen zu speichern."
+        "Bitte loggen Sie sich ein, um Ihre Lohnabrechnungen zu speichern.",
       );
       window.redirectToLogin();
       return;
@@ -179,7 +179,7 @@ document.addEventListener("DOMContentLoaded", function () {
     allLohnabrechnungen[userId] = lohnabrechnungen;
     localStorage.setItem(
       "lohnabrechnungen",
-      JSON.stringify(allLohnabrechnungen)
+      JSON.stringify(allLohnabrechnungen),
     );
   }
 
@@ -195,7 +195,7 @@ document.addEventListener("DOMContentLoaded", function () {
       parseFloat(document.getElementById("freiwilligePK").value) || 0;
     const anzahlKinder = parseInt(
       document.getElementById("anzahlKinder").value,
-      10
+      10,
     );
     const abrechnungsdatum = document.getElementById("abrechnungsdatum").value;
 
@@ -295,51 +295,51 @@ document.addEventListener("DOMContentLoaded", function () {
                 <tr><td>Rolle</td><td>${data.role}</td></tr>
                 <tr><td>Alter</td><td>${data.alter}</td></tr>
                 <tr><td>Monatslohn</td><td>${data.monatslohn.toFixed(
-                  2
+                  2,
                 )} CHF</td><td>Der feste Lohn, den der Mitarbeiter monatlich erhält.</td></tr>
                 <tr><td>Kinderzulagen</td><td>${data.kinderzulagen.toFixed(
-                  2
+                  2,
                 )} CHF</td><td>250 CHF Zuschlag für jedes anspruchsberechtigte Kind des Mitarbeiters.</td></tr>
                 <tr><td>Bruttolohn</td><td>${data.bruttolohn.toFixed(
-                  2
+                  2,
                 )} CHF</td><td>Die Summe aus Monatslohn und Kinderzulagen vor Abzügen.</td></tr>
                 <tr><td>AHV (5.3%)</td><td>${data.ahv.toFixed(
-                  2
+                  2,
                 )} CHF</td><td>Abzug für die Alters- und Hinterlassenenversicherung.</td></tr>
                 <tr><td>ALV (1.1%)</td><td>${data.alv.toFixed(
-                  2
+                  2,
                 )} CHF</td><td>Abzug für die Arbeitslosenversicherung.</td></tr>
                 <tr><td>PK (${(data.pkProzent * 100).toFixed(
-                  1
+                  1,
                 )}%)</td><td>${data.pk.toFixed(
-              2
-            )} CHF</td><td>Abzug für die Pensionskasse (berufliche Vorsorge).</td></tr>
+                  2,
+                )} CHF</td><td>Abzug für die Pensionskasse (berufliche Vorsorge).</td></tr>
                 <tr><td>Freiwillige PK-Abgabe (${
                   data.freiwilligePKProzent
                 }% des Monatslohns)</td> <td>${data.freiwilligePK.toFixed(
-              2
-            )} CHF</td>
+                  2,
+                )} CHF</td>
                 <td>Zusätzliche Abgabe für die Pensionskasse.</td></tr>
                 ${
                   data.role === "arbeitgeber"
                     ? `<tr><td>BU (0.5%)</td><td>${data.bu.toFixed(
-                        2
+                        2,
                       )} CHF</td><td>Abzug für die Berufsunfallversicherung.</td></tr>`
                     : ""
                 }
                 ${
                   data.role === "arbeitnehmer"
                     ? `<tr><td>NBU (0.5%)</td><td>${data.nbu.toFixed(
-                        2
+                        2,
                       )} CHF</td><td>Abzug für die Nichtberufsunfallversicherung.</td></tr>`
                     : ""
                 }
                 <tr>
                 <td>Abzüge</td><td>${data.abzuege.toFixed(
-                  2
+                  2,
                 )} CHF</td><td>Die Summe aller Abzüge.</td></tr>
                 <tr><td><b>Nettolohn</b></td><td><b>${data.nettolohn.toFixed(
-                  2
+                  2,
                 )} CHF</b></td><td>Der verbleibende Betrag nach allen Abzügen.</td></tr>
               </table>
               ${
@@ -348,7 +348,7 @@ document.addEventListener("DOMContentLoaded", function () {
                   : `<input type="checkbox" class="compare-checkbox" data-index="${index}" />`
               }
             </div>
-          `
+          `,
           )
           .join("");
       } else {
@@ -532,7 +532,7 @@ document.addEventListener("DOMContentLoaded", function () {
             "Abzug für die Nichtberufsunfallversicherung.",
           ]);
 
-        tableData.push([
+        (tableData.push([
           "Abzüge",
           `${data.abzuege.toFixed(2)} CHF`,
           "Die Summe aller Abzüge.",
@@ -546,7 +546,7 @@ document.addEventListener("DOMContentLoaded", function () {
             head: [["Kategorie", "Betrag", "Erklärung"]],
             body: tableData,
             startY: yOffset,
-          });
+          }));
 
         yOffset = doc.previousAutoTable.finalY + 10;
       });
