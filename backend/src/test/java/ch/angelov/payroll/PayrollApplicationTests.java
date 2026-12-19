@@ -5,7 +5,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import org.junit.jupiter.api.Test;
 
 public class PayrollApplicationTests {
-
     @Test
     void netSalaryDeductsInsurances() {
         // 6000 - 6.9% (414) = 5586
