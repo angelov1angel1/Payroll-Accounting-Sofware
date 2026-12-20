@@ -25,6 +25,10 @@ services:
         restart: always
         depends_on:
             - database
+        environment:
+            SPRING_DATASOURCE_URL: ${DB_URL:-jdbc:postgresql://database:5432/payroll}
+            SPRING_DATASOURCE_USERNAME: ${DB_USER:-payroll}
+            SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:-payroll}
         build: 
             context: ./backend
             dockerfile: Dockerfile
