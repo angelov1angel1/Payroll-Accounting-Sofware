@@ -10,7 +10,7 @@ services:
             POSTGRES_DB: ${POSTGRES_DB:-payroll}
         volumes:
             - payroll-data:/var/lib/postgresql
-    
+            - ./database/shema.sql:/docker-entrypoint-initdb.d/shema.sql:ro
     frontend: 
         container_name: payroll-frontend
         image: ghcr.io/angelov1angel1/payroll-frontend:${TAG:-dev}
