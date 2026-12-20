@@ -278,7 +278,7 @@ document.addEventListener("DOMContentLoaded", function () {
     saveUserLohnabrechnungen(lohnabrechnungen);
     form.reset();
     alert("Lohnabrechnung gespeichert!");
-    renderLohnabrechnungen();
+    if (resultContainer) renderLohnabrechnungen();
   });
 
   if (resultContainer) {
@@ -344,8 +344,8 @@ document.addEventListener("DOMContentLoaded", function () {
               </table>
               ${
                 editMode
-                  ? `<button class="btn btn-danger position-absolute bottom-0 end-0 m-3 delete-lohnabrechnung" data-index="${index}">X</button>`
-                  : `<input type="checkbox" class="compare-checkbox" data-index="${index}" />`
+                  ? `<button class="btn btn-danger position-absolute bottom-0 end-0 m-3 delete-lohnabrechnung" data-index="${index}" aria-label="Lohnabrechnung vom ${data.abrechnungsdatum} löschen">X</button>`
+                  : `<input type="checkbox" class="compare-checkbox" data-index="${index}" aria-label="Lohnabrechnung vom ${data.abrechnungsdatum} vergleichen" />`
               }
             </div>
           `,

@@ -13,122 +13,131 @@
   </head>
 
   <body>
-    <nav class="navbar navbar-expand-lg bg-primary">
+    <nav class="navbar navbar-expand-lg app-navbar">
       <div class="container">
-        <a
-          class="navbar-brand"
-          href="../index.html"
-          style="color: white; font-weight: bold"
-          >Lohnabrechnung</a
+        <a class="navbar-brand" href="../index.html">
+          <span class="app-logo-mark" aria-hidden="true">L</span>
+          Lohnabrechnung
+        </a>
+        <button
+          class="navbar-toggler"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#navbarNav"
+          aria-controls="navbarNav"
+          aria-expanded="false"
+          aria-label="Navigation umschalten"
         >
-        <div
-          class="collapse navbar-collapse justify-content-center"
-          id="navbarNav"
-        >
-          <ul class="navbar-nav">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+          <ul class="navbar-nav mx-lg-auto gap-lg-1">
             <li class="nav-item">
-              <a class="nav-link" href="eingabe.html" style="color: white"
-                >Eingabe</a
-              >
+              <a class="nav-link" href="eingabe.html">Eingabe</a>
             </li>
             <li class="nav-item">
-              <a class="nav-link" href="ausgabe.html" style="color: white"
-                >Ausgabe</a
-              >
+              <a class="nav-link" href="ausgabe.html">Ausgabe</a>
             </li>
             <li class="nav-item">
-              <a class="nav-link" href="profil.html" style="color: white"
+              <a class="nav-link active" href="profil.html" aria-current="page"
                 >Profil</a
               >
             </li>
           </ul>
+          <button
+            id="signOutButton"
+            type="button"
+            class="btn btn-outline-danger app-signout"
+          >
+            Abmelden
+          </button>
         </div>
-        <button
-          id="signOutButton"
-          class="btn btn-danger"
-          style="font-size: 16px"
-        >
-          Abmelden
-        </button>
       </div>
     </nav>
-    <div class="container mt-5">
-      <h2 class="text-center">Profil</h2>
-      <div id="profilAnzeigen" class="d-none">
-        <table class="table table-bordered mt-4">
-          <tbody>
-            <tr>
-              <th>Vorname</th>
-              <td id="anzeigeVorname">Nicht angegeben</td>
-            </tr>
-            <tr>
-              <th>Personalnummer</th>
-              <td id="anzeigePersonalnummer">Nicht angegeben</td>
-            </tr>
-            <tr>
-              <th>Name</th>
-              <td id="anzeigeName">Nicht angegeben</td>
-            </tr>
-            <tr>
-              <th>Wohnort</th>
-              <td id="anzeigeWohnort">Nicht angegeben</td>
-            </tr>
-            <tr>
-              <th>Arbeit</th>
-              <td id="anzeigeArbeit">Nicht angegeben</td>
-            </tr>
-            <tr>
-              <th>Arbeitsplatz</th>
-              <td id="anzeigeArbeitsplatz">Nicht angegeben</td>
-            </tr>
-          </tbody>
-        </table>
-        <button id="bearbeitenButton" class="btn btn-primary mt-3">
-          Bearbeiten
-        </button>
-      </div>
-      <form id="profilForm">
-        <div class="row g-3">
-          <div class="col-md-6">
-            <label for="vorname" class="form-label">Vorname</label>
-            <input type="text" class="form-control" id="vorname" />
-          </div>
-          <div class="col-md-6">
-            <label for="personalnummer" class="form-label"
-              >Personalnummer</label
-            >
-            <input
-              type="number"
-              class="form-control"
-              id="personalnummer"
-              min="0"
-              placeholder="0 oder positive Zahl"
-            />
-          </div>
-          <div class="col-md-12">
-            <label for="name" class="form-label">Name</label>
-            <input type="text" class="form-control" id="name" />
-          </div>
-          <div class="col-md-12">
-            <label for="wohnort" class="form-label">Wohnort</label>
-            <input type="text" class="form-control" id="wohnort" />
-          </div>
-          <div class="col-md-12">
-            <label for="arbeit" class="form-label">Arbeit</label>
-            <input type="text" class="form-control" id="arbeit" />
-          </div>
-          <div class="col-md-12">
-            <label for="arbeitsplatz" class="form-label">Arbeitsplatz</label>
-            <input type="text" class="form-control" id="arbeitsplatz" />
-          </div>
-          <div class="col-12 mt-3">
-            <button type="submit" class="btn btn-primary w-100">
-              Speichern
-            </button>
-          </div>
+    <main class="container app-main app-main-narrow">
+      <header class="app-page-header">
+        <h1 class="app-page-title">Profil</h1>
+      </header>
+      <div class="app-card">
+        <div id="profilAnzeigen" class="d-none">
+          <table class="table app-profile-table">
+            <tbody>
+              <tr>
+                <th scope="row">Vorname</th>
+                <td id="anzeigeVorname">Nicht angegeben</td>
+              </tr>
+              <tr>
+                <th scope="row">Personalnummer</th>
+                <td id="anzeigePersonalnummer">Nicht angegeben</td>
+              </tr>
+              <tr>
+                <th scope="row">Name</th>
+                <td id="anzeigeName">Nicht angegeben</td>
+              </tr>
+              <tr>
+                <th scope="row">Wohnort</th>
+                <td id="anzeigeWohnort">Nicht angegeben</td>
+              </tr>
+              <tr>
+                <th scope="row">Arbeit</th>
+                <td id="anzeigeArbeit">Nicht angegeben</td>
+              </tr>
+              <tr>
+                <th scope="row">Arbeitsplatz</th>
+                <td id="anzeigeArbeitsplatz">Nicht angegeben</td>
+              </tr>
+            </tbody>
+          </table>
+          <button id="bearbeitenButton" type="button" class="btn btn-primary">
+            Bearbeiten
+          </button>
         </div>
-      </form>
-    </div>
+        <form id="profilForm">
+          <div class="row g-3 gx-md-4">
+            <div class="col-12 col-md-6">
+              <label for="vorname" class="form-label">Vorname</label>
+              <input type="text" class="form-control" id="vorname" />
+            </div>
+            <div class="col-12 col-md-6">
+              <label for="personalnummer" class="form-label"
+                >Personalnummer</label
+              >
+              <input
+                type="number"
+                class="form-control"
+                id="personalnummer"
+                min="0"
+                placeholder="0 oder positive Zahl"
+              />
+            </div>
+            <div class="col-12 col-md-6">
+              <label for="name" class="form-label">Name</label>
+              <input type="text" class="form-control" id="name" />
+            </div>
+            <div class="col-12 col-md-6">
+              <label for="wohnort" class="form-label">Wohnort</label>
+              <input type="text" class="form-control" id="wohnort" />
+            </div>
+            <div class="col-12 col-md-6">
+              <label for="arbeit" class="form-label">Arbeit</label>
+              <input type="text" class="form-control" id="arbeit" />
+            </div>
+            <div class="col-12 col-md-6">
+              <label for="arbeitsplatz" class="form-label">Arbeitsplatz</label>
+              <input type="text" class="form-control" id="arbeitsplatz" />
+            </div>
+            <div class="col-12">
+              <div class="app-form-actions">
+                <button type="submit" class="btn btn-primary w-100">
+                  Speichern
+                </button>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+    </main>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="../logic/profil.js"></script>
   </body>
 </html>
