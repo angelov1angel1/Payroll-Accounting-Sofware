@@ -10,96 +10,106 @@
     />
     <link rel="stylesheet" href="../styles/style.css" />
     <script src="../logic/guard.js"></script>
-
-    <style>
-      #compare-section button {
-        display: block;
-      }
-    </style>
   </head>
 
   <body>
-    <nav class="navbar navbar-expand-lg bg-primary">
+    <nav class="navbar navbar-expand-lg app-navbar">
       <div class="container">
-        <a
-          class="navbar-brand"
-          href="../index.html"
-          style="color: white; font-weight: bold"
-          >Lohnabrechnung</a
+        <a class="navbar-brand" href="../index.html">
+          <span class="app-logo-mark" aria-hidden="true">L</span>
+          Lohnabrechnung
+        </a>
+        <button
+          class="navbar-toggler"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#navbarNav"
+          aria-controls="navbarNav"
+          aria-expanded="false"
+          aria-label="Navigation umschalten"
         >
-        <div
-          class="collapse navbar-collapse justify-content-center"
-          id="navbarNav"
-        >
-          <ul class="navbar-nav">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+          <ul class="navbar-nav mx-lg-auto gap-lg-1">
             <li class="nav-item">
-              <a class="nav-link" href="eingabe.html" style="color: white"
-                >Eingabe</a
-              >
+              <a class="nav-link" href="eingabe.html">Eingabe</a>
             </li>
             <li class="nav-item">
-              <a class="nav-link" href="ausgabe.html" style="color: white"
+              <a class="nav-link active" href="ausgabe.html" aria-current="page"
                 >Ausgabe</a
               >
             </li>
             <li class="nav-item">
-              <a class="nav-link" href="profil.html" style="color: white"
-                >Profil</a
-              >
+              <a class="nav-link" href="profil.html">Profil</a>
             </li>
           </ul>
+          <button
+            id="signOutButton"
+            type="button"
+            class="btn btn-outline-danger app-signout"
+          >
+            Abmelden
+          </button>
         </div>
-        <button
-          id="signOutButton"
-          class="btn btn-danger"
-          style="font-size: 16px"
-        >
-          Abmelden
-        </button>
       </div>
     </nav>
-    <div class="container mt-5">
-      <h1 class="text-center">Lohnabrechnung Ausgabe</h1>
-      <div id="resultsContainer" class="mt-4"></div>
-      <div
-        id="compare-section"
-        class="d-flex justify-content-center mt-4"
-        style="margin-top: 50px; margin-bottom: 50px"
-      >
-        <button id="compareButton" class="btn btn-info mx-2">
+    <main class="container app-main app-main-narrow">
+      <header class="app-page-header">
+        <h1 class="app-page-title">Lohnabrechnung Ausgabe</h1>
+      </header>
+      <div id="resultsContainer"></div>
+      <div id="compare-section" class="app-actions">
+        <button
+          id="compareButton"
+          type="button"
+          class="btn btn-outline-primary"
+        >
           Vergleichen
         </button>
-        <button id="resetButton" class="btn btn-secondary mx-2">
+        <button
+          id="resetButton"
+          type="button"
+          class="btn btn-outline-secondary"
+        >
           Zurücksetzen
         </button>
       </div>
-      <div
+      <section
         id="comparison-table"
-        style="display: none; margin-top: 40px; margin-bottom: 70px"
+        class="app-card"
+        aria-labelledby="comparison-title"
       >
-        <h3 class="text-center">Vergleichsergebnisse:</h3>
-        <table class="table table-bordered mt-3" id="comparison-result">
-          <tr>
-            <th>Lohnabrechnung</th>
-            <th>Monat</th>
-            <th>Jahr</th>
-            <th>Betrag</th>
-          </tr>
-        </table>
-      </div>
-      <div class="d-flex justify-content-center mt-4">
-        <button id="exportCSV" class="btn btn-primary mx-2">
+        <h2 id="comparison-title" class="app-section-title">
+          Vergleichsergebnisse:
+        </h2>
+        <div class="table-responsive">
+          <table class="table" id="comparison-result">
+            <tr>
+              <th>Lohnabrechnung</th>
+              <th>Monat</th>
+              <th>Jahr</th>
+              <th>Betrag</th>
+            </tr>
+          </table>
+        </div>
+      </section>
+      <div class="app-actions app-actions-divided">
+        <button id="exportCSV" type="button" class="btn btn-primary">
           Exportieren als CSV
         </button>
-        <button id="exportPDF" class="btn btn-secondary mx-2">
+        <button id="exportPDF" type="button" class="btn btn-outline-primary">
           Exportieren als PDF
         </button>
-        <button id="editMode" class="btn btn-warning mx-2">Bearbeiten</button>
-        <button id="clearData" class="btn btn-danger mx-2">
+        <button id="editMode" type="button" class="btn btn-outline-secondary">
+          Bearbeiten
+        </button>
+        <button id="clearData" type="button" class="btn btn-outline-danger">
           Alle Daten löschen
         </button>
       </div>
-    </div>
+    </main>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="../logic/main.js" defer></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.4.0/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
