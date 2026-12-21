@@ -16,8 +16,8 @@ public class UserRepository {
     public int update(User user) {
         return jdbc
             .sql(("UPDATE users SET username = :username, password_hash = :passwordHash, name = "
-                  + ":name, vorname = :vorname, personalnummer = :personalnummer, wohnort = "
-                  + ":wohnort, arbeit = :arbeit, arbeitsplatz = :arbeitsplatz  WHERE id = :id"))
+                + ":name, vorname = :vorname, personalnummer = :personalnummer, wohnort = "
+                + ":wohnort, arbeit = :arbeit, arbeitsplatz = :arbeitsplatz  WHERE id = :id"))
             .paramSource(user)
             .update();
     }
@@ -25,8 +25,8 @@ public class UserRepository {
     public int save(User user) {
         return jdbc
             .sql("INSERT INTO users (username, password_hash, name, vorname, personalnummer, "
-                 + "wohnort, arbeit, arbeitsplatz ) VALUES (:username, :passwordHash, :name, "
-                 + ":vorname, :personalnummer, :wohnort, :arbeit, :arbeitsplatz) RETURNING id")
+                + "wohnort, arbeit, arbeitsplatz ) VALUES (:username, :passwordHash, :name, "
+                + ":vorname, :personalnummer, :wohnort, :arbeit, :arbeitsplatz) RETURNING id")
             .paramSource(user)
             .query(Integer.class)
             .single();
