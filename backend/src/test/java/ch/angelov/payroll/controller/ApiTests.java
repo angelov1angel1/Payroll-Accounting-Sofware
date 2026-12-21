@@ -49,6 +49,7 @@ class ApiTests {
     @LocalServerPort int port;
     @Autowired JdbcClient jdbc;
     final HttpClient http = HttpClient.newHttpClient();
+    String token; // sent with every call once set, see loginAs(...)
 
     // Every test starts with empty tables (payslips first, because of the foreign key).
     @BeforeEach
@@ -65,6 +66,7 @@ class ApiTests {
         HttpResponse<String> loggedIn = login("user1", "secret1");
         assertEquals(200, loggedIn.statusCode());
         assertEquals(idOf(registered), idOf(loggedIn));
+        assertTrue(loggedIn.body().contains("\"token\""));
         assertFalse(loggedIn.body().contains("secret1"));
 
         assertEquals(401, login("user1", "wrong-password").statusCode());
@@ -81,7 +83,7 @@ class ApiTests {
 
     @Test
     void profileCanBeUpdatedAndNeverShowsThePassword() throws Exception {
-        int id = idOf(register("user1", "secret1"));
+        int id = loginAs("user1");
         String profile = "{\"name\":\"Muster\",\"vorname\":\"Max\",\"personalnummer\":\"42\","
             + "\"wohnort\":\"Musterstadt\",\"arbeit\":\"Beruf\",\"arbeitsplatz\":\"Firma\"}";
 
@@ -95,14 +97,27 @@ class ApiTests {
     }
 
     @Test
-    void unknownUserGives404() throws Exception {
-        assertEquals(404, call("GET", "/users/999999", null).statusCode());
-        assertEquals(404, call("GET", "/users/999999/payslips", null).statusCode());
+    void requestWithoutValidTokenGives401() throws Exception {
+        int id = idOf(register("user1", "secret1"));
+
+        assertEquals(401, call("GET", "/users/" + id, null).statusCode()); // no token
+        token = "made.up.token";
+        assertEquals(401, call("GET", "/users/" + id + "/payslips", null).statusCode());
+    }
+
+    @Test
+    void otherUsersDataGives403() throws Exception {
+        int other = idOf(register("user2", "secret2"));
+        loginAs("user1");
+
+        assertEquals(403, call("GET", "/users/" + other, null).statusCode());
+        assertEquals(403, call("GET", "/users/" + other + "/payslips", null).statusCode());
+        assertEquals(403, call("DELETE", "/users/" + other + "/payslips", null).statusCode());
     }
 
     @Test
     void payslipCanBeCreatedListedAndDeleted() throws Exception {
-        int userId = idOf(register("user1", "secret1"));
+        int userId = loginAs("user1");
 
         HttpResponse<String> created = call("POST", "/users/" + userId + "/payslips", PAYSLIP);
         assertEquals(201, created.statusCode());
@@ -114,13 +129,28 @@ class ApiTests {
         assertEquals(200, list.statusCode());
         assertEquals(payslipId, idOf(list));
 
-        assertEquals(204, call("DELETE", "/payslips/" + payslipId, null).statusCode());
-        assertEquals(404, call("DELETE", "/payslips/" + payslipId, null).statusCode());
+        String payslip = "/users/" + userId + "/payslips/" + payslipId;
+        assertEquals(204, call("DELETE", payslip, null).statusCode());
+        assertEquals(404, call("DELETE", payslip, null).statusCode());
+    }
+
+    @Test
+    void otherUsersPayslipCannotBeDeleted() throws Exception {
+        int owner = loginAs("user1");
+        int payslipId = idOf(call("POST", "/users/" + owner + "/payslips", PAYSLIP));
+        int other = loginAs("user2");
+
+        // user2 asks for user1's payslip under his own id: not his, so 404
+        String payslip = "/users/" + other + "/payslips/" + payslipId;
+        assertEquals(404, call("DELETE", payslip, null).statusCode());
+
+        loginAs("user1");
+        assertEquals(payslipId, idOf(call("GET", "/users/" + owner + "/payslips", null)));
     }
 
     @Test
     void invalidPayslipGives400() throws Exception {
-        int userId = idOf(register("user1", "secret1"));
+        int userId = loginAs("user1");
         String negativeSalary = PAYSLIP.replace("\"monatslohn\":6000", "\"monatslohn\":-1");
         String unknownRole = PAYSLIP.replace("arbeitnehmer", "chef");
         String noAge = PAYSLIP.replace("\"alter\":30,", "");
@@ -133,7 +163,7 @@ class ApiTests {
 
     @Test
     void allPayslipsOfAUserCanBeDeleted() throws Exception {
-        int userId = idOf(register("user1", "secret1"));
+        int userId = loginAs("user1");
         call("POST", "/users/" + userId + "/payslips", PAYSLIP);
         call("POST", "/users/" + userId + "/payslips", PAYSLIP);
 
@@ -155,10 +185,24 @@ class ApiTests {
         return "{\"username\":\"" + username + "\",\"password\":\"" + password + "\"}";
     }
 
+    // Registers the user (if new) and logs in: the following calls send this user's token.
+    private int loginAs(String username) throws Exception {
+        register(username, "secret-" + username);
+        HttpResponse<String> response = login(username, "secret-" + username);
+        Matcher matcher =
+            Pattern.compile("\"token\"\\s*:\\s*\"([^\"]+)\"").matcher(response.body());
+        assertTrue(matcher.find(), "no token in: " + response.body());
+        token = matcher.group(1);
+        return idOf(response);
+    }
+
     // Sends one HTTP request to the running app, with a JSON body if json isn't null.
     private HttpResponse<String> call(String method, String path, String json) throws Exception {
         HttpRequest.Builder request =
             HttpRequest.newBuilder(URI.create("http://localhost:" + port + path));
+        if (token != null) {
+            request.header("Authorization", "Bearer " + token);
+        }
         if (json == null) {
             request.method(method, HttpRequest.BodyPublishers.noBody());
         } else {

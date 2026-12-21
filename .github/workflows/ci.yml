@@ -31,13 +31,11 @@ jobs:
         run: |
           cd backend
           mvn -B test
-      # The backend has no endpoints yet, so Spring answers 404 = alive.
-      # Switch to a real endpoint with curl -f once the API exists.
       - name: Smoke test 
         run: |       
           sleep 20
           curl -f http://localhost:8080/
-          curl -s http://localhost:8080/backend/ | grep '"status":404'  
+          curl -f http://localhost:8080/backend/actuator/health
       - name: Show logs
         if: failure()
         run: docker compose logs

@@ -1,6 +1,3 @@
-// Payslip pages: eingabe.html (form) and ausgabe.html (list).
-// All calculations happen in the backend (Java), this file only checks the form,
-// talks to the API (api.js) and shows what comes back.
 document.addEventListener("DOMContentLoaded", function () {
   const form = document.getElementById("salaryForm");
   const resultContainer = document.getElementById("resultsContainer");
@@ -12,7 +9,6 @@ document.addEventListener("DOMContentLoaded", function () {
     return;
   }
 
-  // The payslips on the page, exactly as the API sends them.
   let lohnabrechnungen = [];
 
   // ---------- eingabe.html: the form ----------
@@ -96,8 +92,6 @@ document.addEventListener("DOMContentLoaded", function () {
   let editMode = false;
   const chf = (betrag) => `${betrag.toFixed(2)} CHF`;
 
-  // The rows of one payslip as [label, amount, explanation],
-  // shared by the cards, the CSV and the PDF.
   function zeilen(data) {
     const rows = [
       [
@@ -211,7 +205,7 @@ document.addEventListener("DOMContentLoaded", function () {
     if (id === undefined) return;
 
     try {
-      await Api.deletePayslip(id);
+      await Api.deletePayslip(user.id, id);
     } catch (error) {
       // 404 = it's already gone, so only remove it here too
       if (error.status !== 404) {
