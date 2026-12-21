@@ -25,8 +25,12 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v6
-      - name: Build and test
+      - name: Build 
         run: docker compose up --build -d
+      - name: Unit Tests
+        run: |
+          cd backend
+          mvn -B test
       # The backend has no endpoints yet, so Spring answers 404 = alive.
       # Switch to a real endpoint with curl -f once the API exists.
       - name: Smoke test 
