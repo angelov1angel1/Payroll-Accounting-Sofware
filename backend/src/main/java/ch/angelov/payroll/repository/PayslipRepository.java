@@ -16,8 +16,8 @@ public class PayslipRepository {
     public int update(Payslip payslip) {
         return jdbc
             .sql(("UPDATE payslips SET rolle = :rolle , la_datum = :laDatum, monatslohn = "
-                  + ":monatslohn, alter = :alter, anz_kinder = :anzKinder, freiwillige_pk = "
-                  + ":freiwilligePk, user_id = :userId WHERE id = :id"))
+                + ":monatslohn, alter = :alter, anz_kinder = :anzKinder, freiwillige_pk = "
+                + ":freiwilligePk, user_id = :userId WHERE id = :id"))
             .paramSource(payslip)
             .update();
     }
@@ -25,8 +25,8 @@ public class PayslipRepository {
     public int save(Payslip payslip) {
         return jdbc
             .sql("INSERT INTO payslips (rolle, la_datum, monatslohn, alter, anz_kinder, "
-                 + "freiwillige_pk, user_id) VALUES (:rolle, :laDatum, :monatslohn, :alter, "
-                 + ":anzKinder, :freiwilligePk, :userId) RETURNING id")
+                + "freiwillige_pk, user_id) VALUES (:rolle, :laDatum, :monatslohn, :alter, "
+                + ":anzKinder, :freiwilligePk, :userId) RETURNING id")
             .paramSource(payslip)
             .query(Integer.class)
             .single();
