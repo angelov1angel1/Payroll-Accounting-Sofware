@@ -18,6 +18,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.utility.MountableFile;
 
+
 @Testcontainers(disabledWithoutDocker = true)
 class PayslipRepositoryTests {
     @Container
@@ -40,7 +41,7 @@ class PayslipRepositoryTests {
 
     @Test
     void savedPayslipCanBeLoadedAgain() {
-        Payslip payslip = newPayslip(createUser("angel"));
+        Payslip payslip = newPayslip(createUser("user1"));
         int id = payslips.save(payslip);
 
         assertEquals(Optional.of(withId(payslip, id)), payslips.findById(id));
@@ -48,19 +49,19 @@ class PayslipRepositoryTests {
 
     @Test
     void payslipsAreFoundByTheirUser() {
-        int angel = createUser("angel");
-        int bob = createUser("bob");
-        payslips.save(newPayslip(angel));
-        payslips.save(newPayslip(angel));
-        payslips.save(newPayslip(bob));
+        int first = createUser("user1");
+        int second = createUser("user2");
+        payslips.save(newPayslip(first));
+        payslips.save(newPayslip(first));
+        payslips.save(newPayslip(second));
 
-        assertEquals(2, payslips.findByUserId(angel).size());
-        assertEquals(1, payslips.findByUserId(bob).size());
+        assertEquals(2, payslips.findByUserId(first).size());
+        assertEquals(1, payslips.findByUserId(second).size());
     }
 
     @Test
     void updatedPayslipHasTheNewValues() {
-        int userId = createUser("angel");
+        int userId = createUser("user1");
         int id = payslips.save(newPayslip(userId));
         Payslip changed = new Payslip(id, "Lernender", LocalDate.of(2027, 1, 25),
             new BigDecimal("1200.00"), 17, 0, null, userId);
@@ -71,14 +72,14 @@ class PayslipRepositoryTests {
 
     @Test
     void updatingAMissingPayslipChangesNothing() {
-        int userId = createUser("angel");
+        int userId = createUser("user1");
 
         assertEquals(0, payslips.update(withId(newPayslip(userId), 999)));
     }
 
     @Test
     void deletedPayslipIsGone() {
-        int id = payslips.save(newPayslip(createUser("angel")));
+        int id = payslips.save(newPayslip(createUser("user1")));
 
         assertEquals(1, payslips.deleteById(id));
         assertTrue(payslips.findById(id).isEmpty());
