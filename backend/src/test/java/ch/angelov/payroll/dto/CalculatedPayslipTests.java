@@ -28,6 +28,14 @@ class CalculatedPayslipTests {
     }
 
     @Test
+    void netSalaryDeductsInsurances() {
+        CalculatedPayslip result = calculate("arbeitnehmer", "6000.00", 24, 0, null);
+
+        assertEquals(414.0, result.abzuege());
+        assertEquals(5586.0, result.nettolohn());
+    }
+
+    @Test
     void employerPaysBuInsteadOfNbu() {
         CalculatedPayslip result = calculate("arbeitgeber", "6000.00", 30, 0, null);
 
