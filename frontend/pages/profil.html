@@ -98,7 +98,12 @@
           <div class="row g-3 gx-md-4">
             <div class="col-12 col-md-6">
               <label for="vorname" class="form-label">Vorname</label>
-              <input type="text" class="form-control" id="vorname" />
+              <input
+                type="text"
+                class="form-control"
+                id="vorname"
+                maxlength="20"
+              />
             </div>
             <div class="col-12 col-md-6">
               <label for="personalnummer" class="form-label"
@@ -114,19 +119,39 @@
             </div>
             <div class="col-12 col-md-6">
               <label for="name" class="form-label">Name</label>
-              <input type="text" class="form-control" id="name" />
+              <input
+                type="text"
+                class="form-control"
+                id="name"
+                maxlength="20"
+              />
             </div>
             <div class="col-12 col-md-6">
               <label for="wohnort" class="form-label">Wohnort</label>
-              <input type="text" class="form-control" id="wohnort" />
+              <input
+                type="text"
+                class="form-control"
+                id="wohnort"
+                maxlength="50"
+              />
             </div>
             <div class="col-12 col-md-6">
               <label for="arbeit" class="form-label">Arbeit</label>
-              <input type="text" class="form-control" id="arbeit" />
+              <input
+                type="text"
+                class="form-control"
+                id="arbeit"
+                maxlength="50"
+              />
             </div>
             <div class="col-12 col-md-6">
               <label for="arbeitsplatz" class="form-label">Arbeitsplatz</label>
-              <input type="text" class="form-control" id="arbeitsplatz" />
+              <input
+                type="text"
+                class="form-control"
+                id="arbeitsplatz"
+                maxlength="50"
+              />
             </div>
             <div class="col-12">
               <div class="app-form-actions">
@@ -140,6 +165,7 @@
       </div>
     </main>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../logic/api.js"></script>
     <script src="../logic/profil.js"></script>
   </body>
 </html>

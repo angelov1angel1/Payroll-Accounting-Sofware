@@ -33,7 +33,7 @@ public class PayslipRepository {
     }
 
     public List<Payslip> findByUserId(int userId) {
-        return jdbc.sql("SELECT * FROM payslips WHERE user_id = :userId")
+        return jdbc.sql("SELECT * FROM payslips WHERE user_id = :userId ORDER BY id")
             .param("userId", userId)
             .query(Payslip.class)
             .list();
@@ -48,5 +48,11 @@ public class PayslipRepository {
 
     public int deleteById(int id) {
         return jdbc.sql("DELETE FROM payslips WHERE id = :id").param("id", id).update();
+    }
+
+    public int deleteByUserId(int userId) {
+        return jdbc.sql("DELETE FROM payslips WHERE user_id = :userId")
+            .param("userId", userId)
+            .update();
     }
 }
