@@ -10,19 +10,23 @@ public class UserRepository {
     private final JdbcClient jdbc;
 
     UserRepository(JdbcClient jdbc) {
-        this.jdbc = jdbc; 
-    }  
+        this.jdbc = jdbc;
+    }
 
     public int update(User user) {
         return jdbc
-            .sql(("UPDATE users SET username = :username, password_hash = :passwordHash, name = :name, vorname = :vorname, personalnummer = :personalnummer, wohnort = :wohnort, arbeit = :arbeit, arbeitsplatz = :arbeitsplatz  WHERE id = :id"))
+            .sql(("UPDATE users SET username = :username, password_hash = :passwordHash, name = "
+                  + ":name, vorname = :vorname, personalnummer = :personalnummer, wohnort = "
+                  + ":wohnort, arbeit = :arbeit, arbeitsplatz = :arbeitsplatz  WHERE id = :id"))
             .paramSource(user)
             .update();
     }
 
     public int save(User user) {
         return jdbc
-            .sql("INSERT INTO users (username, password_hash, name, vorname, personalnummer, wohnort, arbeit, arbeitsplatz ) VALUES (:username, :passwordHash, :name, :vorname, :personalnummer, :wohnort, :arbeit, :arbeitsplatz) RETURNING id")
+            .sql("INSERT INTO users (username, password_hash, name, vorname, personalnummer, "
+                 + "wohnort, arbeit, arbeitsplatz ) VALUES (:username, :passwordHash, :name, "
+                 + ":vorname, :personalnummer, :wohnort, :arbeit, :arbeitsplatz) RETURNING id")
             .paramSource(user)
             .query(Integer.class)
             .single();
@@ -34,7 +38,7 @@ public class UserRepository {
             .query(User.class)
             .optional();
     }
- 
+
     public Optional<User> findById(int id) {
         return jdbc.sql("Select * From users Where id = :id")
             .param("id", id)
@@ -42,7 +46,6 @@ public class UserRepository {
             .optional();
     }
 
-    
     public int deleteById(int id) {
         return jdbc.sql("DELETE FROM users WHERE id = :id").param("id", id).update();
     }

@@ -18,7 +18,6 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.utility.MountableFile;
 
-
 @Testcontainers(disabledWithoutDocker = true)
 class PayslipRepositoryTests {
     @Container
