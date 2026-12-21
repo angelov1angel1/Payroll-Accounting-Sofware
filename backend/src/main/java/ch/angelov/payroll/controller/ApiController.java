@@ -1,5 +1,6 @@
 package ch.angelov.payroll.controller;
 
+import ch.angelov.payroll.auth.PasswordHasher;
 import ch.angelov.payroll.auth.TokenService;
 import ch.angelov.payroll.dto.CalculatedPayslip;
 import ch.angelov.payroll.dto.Credentials;
@@ -11,6 +12,7 @@ import ch.angelov.payroll.model.User;
 import ch.angelov.payroll.repository.PayslipRepository;
 import ch.angelov.payroll.repository.UserRepository;
 import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.HttpStatus;
@@ -45,9 +47,10 @@ public class ApiController {
     @PostMapping("/auth/register")
     @ResponseStatus(HttpStatus.CREATED)
     public UserProfile register(@RequestBody Credentials credentials) {
-        check(fits(credentials.username(), 5, 100) && fits(credentials.password(), 5, 72));
-        User user = new User(null, credentials.username(), hash(credentials.password()), null, null,
-            null, null, null, null);
+        check(fits(credentials.username(), 5, 100) && passwordFits(credentials.password()));
+        User user = new User(null, credentials.username(),
+            PasswordHasher.hashPassword(credentials.password()), null, null, null, null, null,
+            null);
         try {
             int id = users.save(user);
             return UserProfile.from(findUser(id));
@@ -60,7 +63,8 @@ public class ApiController {
     @PostMapping("/auth/login")
     public LoginResponse login(@RequestBody Credentials credentials) {
         User user = users.findByUsername(credentials.username()).orElse(null);
-        if (user == null || !matches(credentials.password(), user.passwordHash())) {
+        if (user == null || !passwordFits(credentials.password())
+            || !PasswordHasher.matches(credentials.password(), user.passwordHash())) {
             throw error(HttpStatus.UNAUTHORIZED);
         }
         return new LoginResponse(tokens.create(user.id()), user.id(), user.username());
@@ -168,13 +172,8 @@ public class ApiController {
             && p.anzKinder() != null && p.anzKinder() >= 0 && pkOk;
     }
 
-    // TODO #26: hash with bcrypt here. Until then passwords are stored as PLAIN TEXT,
-    // so only use dummy passwords. These two methods are the only place that has to change.
-    private static String hash(String password) {
-        return password;
-    }
-
-    private static boolean matches(String password, String storedHash) {
-        return storedHash.equals(password);
+    // bcrypt takes at most 72 bytes, and an ä already counts as 2
+    private static boolean passwordFits(String password) {
+        return fits(password, 5, 72) && password.getBytes(StandardCharsets.UTF_8).length <= 72;
     }
 }

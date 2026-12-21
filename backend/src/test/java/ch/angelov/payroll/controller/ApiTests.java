@@ -74,6 +74,26 @@ class ApiTests {
     }
 
     @Test
+    void databaseStoresOnlyTheBcryptHash() throws Exception {
+        register("user1", "secret1");
+
+        String stored = jdbc.sql("SELECT password_hash FROM users WHERE username = 'user1'")
+                            .query(String.class)
+                            .single();
+        assertTrue(stored.startsWith("$2a$14$"), stored);
+        assertFalse(stored.contains("secret1"));
+    }
+
+    // bcrypt takes at most 72 bytes: 40 x "ä" is only 40 characters, but 80 bytes
+    @Test
+    void tooLongPasswordGives400AndNot500() throws Exception {
+        register("user1", "secret1");
+
+        assertEquals(400, register("user2", "ä".repeat(40)).statusCode());
+        assertEquals(401, login("user1", "ä".repeat(40)).statusCode());
+    }
+
+    @Test
     void takenUsernameGives409AndShortPasswordGives400() throws Exception {
         register("user1", "secret1");
 
