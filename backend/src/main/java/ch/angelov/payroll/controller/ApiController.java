@@ -1,7 +1,9 @@
 package ch.angelov.payroll.controller;
 
+import ch.angelov.payroll.auth.TokenService;
 import ch.angelov.payroll.dto.CalculatedPayslip;
 import ch.angelov.payroll.dto.Credentials;
+import ch.angelov.payroll.dto.LoginResponse;
 import ch.angelov.payroll.dto.PayslipInput;
 import ch.angelov.payroll.dto.UserProfile;
 import ch.angelov.payroll.model.Payslip;
@@ -24,14 +26,17 @@ import org.springframework.web.server.ResponseStatusException;
 
 // The whole REST API. nginx forwards /backend/... to here, so /auth/login is /backend/auth/login.
 // Spring turns the records into JSON and back, and a thrown error(...) becomes its status code.
+// Everything under /users/... needs the login token, see TokenInterceptor.
 @RestController
 public class ApiController {
     private final UserRepository users;
     private final PayslipRepository payslips;
+    private final TokenService tokens;
 
-    public ApiController(UserRepository users, PayslipRepository payslips) {
+    public ApiController(UserRepository users, PayslipRepository payslips, TokenService tokens) {
         this.users = users;
         this.payslips = payslips;
+        this.tokens = tokens;
     }
 
     // ---------- login ----------
@@ -51,13 +56,14 @@ public class ApiController {
         }
     }
 
-    // POST /auth/login -> 200 + user, 401 wrong username or password
+    // POST /auth/login -> 200 + token, id and username, 401 wrong username or password
     @PostMapping("/auth/login")
-    public UserProfile login(@RequestBody Credentials credentials) {
-        return users.findByUsername(credentials.username())
-            .filter(user -> matches(credentials.password(), user.passwordHash()))
-            .map(UserProfile::from)
-            .orElseThrow(() -> error(HttpStatus.UNAUTHORIZED));
+    public LoginResponse login(@RequestBody Credentials credentials) {
+        User user = users.findByUsername(credentials.username()).orElse(null);
+        if (user == null || !matches(credentials.password(), user.passwordHash())) {
+            throw error(HttpStatus.UNAUTHORIZED);
+        }
+        return new LoginResponse(tokens.create(user.id()), user.id(), user.username());
     }
 
     // ---------- profile ----------
@@ -107,11 +113,12 @@ public class ApiController {
         return CalculatedPayslip.from(payslips.findById(id).orElseThrow());
     }
 
-    // DELETE /payslips/{id} -> 204, 404 unknown payslip
-    @DeleteMapping("/payslips/{id}")
+    // DELETE /users/{userId}/payslips/{id} -> 204, 404 unknown payslip or not this user's
+    @DeleteMapping("/users/{userId}/payslips/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deletePayslip(@PathVariable("id") int id) {
-        if (payslips.deleteById(id) == 0) {
+    public void deletePayslip(@PathVariable("userId") int userId, @PathVariable("id") int id) {
+        boolean own = payslips.findById(id).filter(p -> p.userId() == userId).isPresent();
+        if (!own || payslips.deleteById(id) == 0) {
             throw error(HttpStatus.NOT_FOUND);
         }
     }

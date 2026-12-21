@@ -31,9 +31,13 @@ document.addEventListener("DOMContentLoaded", function () {
         passwordInput.value = "";
         switchToLogin();
       } else {
-        // remember only id and username, that's all the pages need
-        const profil = await Api.login(username, password);
-        const user = { id: profil.id, username: profil.username };
+        // remember id, username and the token, that's all the pages need
+        const login = await Api.login(username, password);
+        const user = {
+          id: login.id,
+          username: login.username,
+          token: login.token,
+        };
         localStorage.setItem("loggedInUser", JSON.stringify(user));
         sessionStorage.setItem("loggedInUser", JSON.stringify(user));
         alert("Login erfolgreich!");

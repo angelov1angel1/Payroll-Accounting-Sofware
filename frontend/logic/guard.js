@@ -10,13 +10,13 @@
     window.location.href = AUTH_URL;
   };
 
-  // The user { id, username } is saved at login (auth.js). Take it from
+  // The user { id, username, token } is saved at login (auth.js). Take it from
   // sessionStorage, or from localStorage when a new tab opens.
-  // Users saved before the API existed have no id, so they have to log in again.
+  // Older logins without a token have to log in again.
   function readUser(storage) {
     try {
       const user = JSON.parse(storage.getItem("loggedInUser"));
-      return user && user.id ? user : null;
+      return user && user.id && user.token ? user : null;
     } catch (error) {
       return null;
     }
