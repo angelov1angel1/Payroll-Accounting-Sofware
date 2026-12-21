@@ -10,17 +10,26 @@
     window.location.href = AUTH_URL;
   };
 
-  // Copy the user from localStorage (set at login) into sessionStorage
-  // first, then decide whether the visitor is logged in.
-  if (!sessionStorage.getItem("loggedInUser")) {
-    const localUser = JSON.parse(localStorage.getItem("loggedInUser"));
-    if (localUser) {
-      sessionStorage.setItem("loggedInUser", JSON.stringify(localUser));
-    } else {
-      window.location.replace(AUTH_URL);
-      return;
+  // The user { id, username } is saved at login (auth.js). Take it from
+  // sessionStorage, or from localStorage when a new tab opens.
+  // Users saved before the API existed have no id, so they have to log in again.
+  function readUser(storage) {
+    try {
+      const user = JSON.parse(storage.getItem("loggedInUser"));
+      return user && user.id ? user : null;
+    } catch (error) {
+      return null;
     }
   }
+
+  const user = readUser(sessionStorage) || readUser(localStorage);
+  if (!user) {
+    sessionStorage.removeItem("loggedInUser");
+    localStorage.removeItem("loggedInUser");
+    window.location.replace(AUTH_URL);
+    return;
+  }
+  sessionStorage.setItem("loggedInUser", JSON.stringify(user));
 
   document.addEventListener("DOMContentLoaded", function () {
     document

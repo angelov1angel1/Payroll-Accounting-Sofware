@@ -38,25 +38,21 @@ document.addEventListener("DOMContentLoaded", function () {
     return isValid;
   }
 
-  function getLoggedInUserId() {
-    const loggedInUser = JSON.parse(localStorage.getItem("loggedInUser"));
-    return loggedInUser ? loggedInUser.username : null;
+  // The logged-in user { id, username } from api.js.
+  const user = getLoggedInUser();
+  if (!user) {
+    alert("Bitte loggen Sie sich ein, um Ihr Profil zu sehen.");
+    window.redirectToLogin();
+    return;
   }
 
+  // The profile as the API sent it last (never contains the password).
+  let profil = {};
+
   function profilAnzeigenModus() {
-    const userId = getLoggedInUserId();
-    if (!userId) {
-      alert("Bitte loggen Sie sich ein, um Ihr Profil zu sehen.");
-      window.redirectToLogin();
-      return;
-    }
-
-    const savedProfiles = JSON.parse(localStorage.getItem("profiles")) || {};
-    const userProfile = savedProfiles[userId] || {};
-
     for (const key in anzeigenFelder) {
       if (anzeigenFelder[key]) {
-        anzeigenFelder[key].textContent = userProfile[key] || "Nicht angegeben";
+        anzeigenFelder[key].textContent = profil[key] || "Nicht angegeben";
       }
     }
     profilForm?.classList.add("d-none");
@@ -64,37 +60,29 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
   function profilBearbeitenModus() {
-    const userId = getLoggedInUserId();
-    if (!userId) {
-      alert("Bitte loggen Sie sich ein, um Ihr Profil zu bearbeiten.");
-      window.redirectToLogin();
-      return;
-    }
-
-    const savedProfiles = JSON.parse(localStorage.getItem("profiles")) || {};
-    const userProfile = savedProfiles[userId] || {};
-
     inputs?.forEach((input) => {
-      input.value = userProfile[input.id] || "";
+      input.value = profil[input.id] || "";
       input.classList.remove("is-valid", "is-invalid");
     });
     profilForm?.classList.remove("d-none");
     profilAnzeigen?.classList.add("d-none");
   }
 
+  async function ladeProfil() {
+    try {
+      profil = await Api.getProfile(user.id);
+    } catch (error) {
+      alert(fehlermeldung(error));
+    }
+    profilAnzeigenModus();
+  }
+
   bearbeitenButton?.addEventListener("click", profilBearbeitenModus);
 
-  profilForm?.addEventListener("submit", function (event) {
+  profilForm?.addEventListener("submit", async function (event) {
     event.preventDefault();
     if (!validateProfilInputs()) {
       alert("Bitte füllen Sie alle Felder korrekt aus!");
-      return;
-    }
-
-    const userId = getLoggedInUserId();
-    if (!userId) {
-      alert("Bitte loggen Sie sich ein, um Ihr Profil zu speichern.");
-      window.redirectToLogin();
       return;
     }
 
@@ -103,13 +91,16 @@ document.addEventListener("DOMContentLoaded", function () {
       profileData[input.id] = input.value;
     });
 
-    const savedProfiles = JSON.parse(localStorage.getItem("profiles")) || {};
-    savedProfiles[userId] = profileData;
-    localStorage.setItem("profiles", JSON.stringify(savedProfiles));
+    try {
+      profil = await Api.saveProfile(user.id, profileData);
+    } catch (error) {
+      alert(fehlermeldung(error));
+      return;
+    }
 
     alert("Profil gespeichert!");
     profilAnzeigenModus();
   });
 
-  profilAnzeigenModus();
+  ladeProfil();
 });

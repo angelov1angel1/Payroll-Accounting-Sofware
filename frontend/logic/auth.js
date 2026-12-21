@@ -2,9 +2,7 @@ document.addEventListener("DOMContentLoaded", function () {
   const authForm = document.getElementById("authForm");
   const registerLink = document.getElementById("registerLink");
 
-  let users = JSON.parse(localStorage.getItem("users")) || [];
-
-  authForm?.addEventListener("submit", function (event) {
+  authForm?.addEventListener("submit", async function (event) {
     event.preventDefault();
 
     const usernameInput = document.getElementById("username");
@@ -22,27 +20,35 @@ document.addEventListener("DOMContentLoaded", function () {
       return;
     }
 
-    const existingUser = users.find((user) => user.username === username);
+    const isRegistration =
+      document.querySelector("h1").textContent === "Registrierung";
 
-    if (document.querySelector("h1").textContent === "Registrierung") {
-      if (existingUser) {
+    try {
+      if (isRegistration) {
+        await Api.register(username, password);
+        alert("Registrierung erfolgreich! Bitte loggen Sie sich ein.");
+        usernameInput.value = "";
+        passwordInput.value = "";
+        switchToLogin();
+      } else {
+        // remember only id and username, that's all the pages need
+        const profil = await Api.login(username, password);
+        const user = { id: profil.id, username: profil.username };
+        localStorage.setItem("loggedInUser", JSON.stringify(user));
+        sessionStorage.setItem("loggedInUser", JSON.stringify(user));
+        alert("Login erfolgreich!");
+        window.location.href = "../index.html";
+      }
+    } catch (error) {
+      if (error.status === 409) {
         alert("Benutzername ist bereits vergeben.");
-        return;
-      }
-      users.push({ username, password });
-      localStorage.setItem("users", JSON.stringify(users));
-      alert("Registrierung erfolgreich! Bitte loggen Sie sich ein.");
-      usernameInput.value = "";
-      passwordInput.value = "";
-      switchToLogin();
-    } else {
-      if (!existingUser || existingUser.password !== password) {
+      } else if (error.status === 401) {
         alert("Ungültige Anmeldedaten.");
-        return;
+      } else if (error.status === 400) {
+        alert("Bitte überprüfen Sie Benutzername und Passwort.");
+      } else {
+        alert(fehlermeldung(error));
       }
-      alert("Login erfolgreich!");
-      localStorage.setItem("loggedInUser", JSON.stringify(existingUser));
-      window.location.href = "../index.html";
     }
   });
 

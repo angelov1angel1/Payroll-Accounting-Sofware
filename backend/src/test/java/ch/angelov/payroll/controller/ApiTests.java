@@ -1,0 +1,177 @@
+package ch.angelov.payroll.controller;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
+import org.testcontainers.postgresql.PostgreSQLContainer;
+import org.testcontainers.utility.MountableFile;
+
+// Tests the REST API (#24) from the outside, like the frontend uses it:
+// the whole app starts on a random port with a throwaway Postgres (Testcontainers)
+// and every test sends real HTTP requests. Skipped without Docker (e.g. inside "docker build").
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@Testcontainers(disabledWithoutDocker = true)
+class ApiTests {
+    @Container
+    static final PostgreSQLContainer postgres =
+        new PostgreSQLContainer("postgres:18-trixie")
+            .withCopyFileToContainer(MountableFile.forHostPath("../database/shema.sql"),
+                "/docker-entrypoint-initdb.d/shema.sql");
+
+    // Points the app at the test container instead of the compose database.
+    @DynamicPropertySource
+    static void database(DynamicPropertyRegistry registry) {
+        registry.add("spring.datasource.url", postgres::getJdbcUrl);
+        registry.add("spring.datasource.username", postgres::getUsername);
+        registry.add("spring.datasource.password", postgres::getPassword);
+    }
+
+    private static final String PAYSLIP = "{\"rolle\":\"arbeitnehmer\",\"laDatum\":\"2026-12-25\","
+        + "\"monatslohn\":6000,\"alter\":30,\"anzKinder\":2,\"freiwilligePk\":2.5}";
+
+    @LocalServerPort int port;
+    @Autowired JdbcClient jdbc;
+    final HttpClient http = HttpClient.newHttpClient();
+
+    // Every test starts with empty tables (payslips first, because of the foreign key).
+    @BeforeEach
+    void emptyTables() {
+        jdbc.sql("DELETE FROM payslips").update();
+        jdbc.sql("DELETE FROM users").update();
+    }
+
+    @Test
+    void registerAndLogin() throws Exception {
+        HttpResponse<String> registered = register("user1", "secret1");
+        assertEquals(201, registered.statusCode());
+
+        HttpResponse<String> loggedIn = login("user1", "secret1");
+        assertEquals(200, loggedIn.statusCode());
+        assertEquals(idOf(registered), idOf(loggedIn));
+        assertFalse(loggedIn.body().contains("secret1"));
+
+        assertEquals(401, login("user1", "wrong-password").statusCode());
+        assertEquals(401, login("nobody", "secret1").statusCode());
+    }
+
+    @Test
+    void takenUsernameGives409AndShortPasswordGives400() throws Exception {
+        register("user1", "secret1");
+
+        assertEquals(409, register("user1", "secret2").statusCode());
+        assertEquals(400, register("user2", "123").statusCode());
+    }
+
+    @Test
+    void profileCanBeUpdatedAndNeverShowsThePassword() throws Exception {
+        int id = idOf(register("user1", "secret1"));
+        String profile = "{\"name\":\"Muster\",\"vorname\":\"Max\",\"personalnummer\":\"42\","
+            + "\"wohnort\":\"Musterstadt\",\"arbeit\":\"Beruf\",\"arbeitsplatz\":\"Firma\"}";
+
+        assertEquals(200, call("PUT", "/users/" + id, profile).statusCode());
+
+        HttpResponse<String> response = call("GET", "/users/" + id, null);
+        assertEquals(200, response.statusCode());
+        assertTrue(response.body().contains("\"wohnort\":\"Musterstadt\""));
+        assertFalse(response.body().contains("secret1"));
+        assertFalse(response.body().contains("password"));
+    }
+
+    @Test
+    void unknownUserGives404() throws Exception {
+        assertEquals(404, call("GET", "/users/999999", null).statusCode());
+        assertEquals(404, call("GET", "/users/999999/payslips", null).statusCode());
+    }
+
+    @Test
+    void payslipCanBeCreatedListedAndDeleted() throws Exception {
+        int userId = idOf(register("user1", "secret1"));
+
+        HttpResponse<String> created = call("POST", "/users/" + userId + "/payslips", PAYSLIP);
+        assertEquals(201, created.statusCode());
+        assertTrue(created.body().contains("\"laDatum\":\"2026-12-25\""));
+        assertTrue(created.body().contains("\"nettolohn\":5516.0")); // calculated in Java
+        int payslipId = idOf(created);
+
+        HttpResponse<String> list = call("GET", "/users/" + userId + "/payslips", null);
+        assertEquals(200, list.statusCode());
+        assertEquals(payslipId, idOf(list));
+
+        assertEquals(204, call("DELETE", "/payslips/" + payslipId, null).statusCode());
+        assertEquals(404, call("DELETE", "/payslips/" + payslipId, null).statusCode());
+    }
+
+    @Test
+    void invalidPayslipGives400() throws Exception {
+        int userId = idOf(register("user1", "secret1"));
+        String negativeSalary = PAYSLIP.replace("\"monatslohn\":6000", "\"monatslohn\":-1");
+        String unknownRole = PAYSLIP.replace("arbeitnehmer", "chef");
+        String noAge = PAYSLIP.replace("\"alter\":30,", "");
+
+        assertEquals(
+            400, call("POST", "/users/" + userId + "/payslips", negativeSalary).statusCode());
+        assertEquals(400, call("POST", "/users/" + userId + "/payslips", unknownRole).statusCode());
+        assertEquals(400, call("POST", "/users/" + userId + "/payslips", noAge).statusCode());
+    }
+
+    @Test
+    void allPayslipsOfAUserCanBeDeleted() throws Exception {
+        int userId = idOf(register("user1", "secret1"));
+        call("POST", "/users/" + userId + "/payslips", PAYSLIP);
+        call("POST", "/users/" + userId + "/payslips", PAYSLIP);
+
+        assertEquals(204, call("DELETE", "/users/" + userId + "/payslips", null).statusCode());
+        assertEquals("[]", call("GET", "/users/" + userId + "/payslips", null).body());
+    }
+
+    // ---------- helpers ----------
+
+    private HttpResponse<String> register(String username, String password) throws Exception {
+        return call("POST", "/auth/register", credentials(username, password));
+    }
+
+    private HttpResponse<String> login(String username, String password) throws Exception {
+        return call("POST", "/auth/login", credentials(username, password));
+    }
+
+    private static String credentials(String username, String password) {
+        return "{\"username\":\"" + username + "\",\"password\":\"" + password + "\"}";
+    }
+
+    // Sends one HTTP request to the running app, with a JSON body if json isn't null.
+    private HttpResponse<String> call(String method, String path, String json) throws Exception {
+        HttpRequest.Builder request =
+            HttpRequest.newBuilder(URI.create("http://localhost:" + port + path));
+        if (json == null) {
+            request.method(method, HttpRequest.BodyPublishers.noBody());
+        } else {
+            request.header("Content-Type", "application/json")
+                .method(method, HttpRequest.BodyPublishers.ofString(json));
+        }
+        return http.send(request.build(), HttpResponse.BodyHandlers.ofString());
+    }
+
+    // Reads the first "id" out of a JSON answer.
+    private static int idOf(HttpResponse<String> response) {
+        Matcher matcher = Pattern.compile("\"id\"\\s*:\\s*(\\d+)").matcher(response.body());
+        assertTrue(matcher.find(), "no id in: " + response.body());
+        return Integer.parseInt(matcher.group(1));
+    }
+}
