@@ -33,10 +33,6 @@ Every push and pull request runs through GitHub Actions in 3 jobs:
 2. **Build and test:** builds all containers, runs the unit tests and a smoke test
 3. **Package:** on `main` only, pushes the images to GHCR, tagged `1.<run number>`
 
-## CD pipeline (planned)
-
-Planned next: a self-hosted runner on an old laptop pulls the images from GHCR and deploys them. The laptop is only online when it's plugged in.
-
 ## Database schema
 
 Before implementing the database, I analysed the data and made two diagrams that the schema is built on: an ERD and a relational model.
@@ -75,8 +71,6 @@ The backend checks every input again with the same rules as the frontend, and th
 ### Password hashing
 
 Passwords are never stored as plain text. When a user registers, the password is hashed with **bcrypt** (cost 14) and only the hash goes into the database. At login, bcrypt hashes the entered password again and compares it with the stored hash.
-
-bcrypt only reads the first 72 bytes of a password, so the backend refuses longer passwords instead of cutting them off silently (an `ä` already counts as 2 bytes).
 
 ### JWT
 
